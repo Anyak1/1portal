@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>일정 달력 · 1학년부 포털</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1f2328; --sub:#667085; --line:#e4e7ec; --sun:#d93025; --sat:#1a73e8; --ev:#0f766e; --red:#d93025; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16171a; --card:#212328; --ink:#e8eaed; --sub:#9aa0a6; --line:#34373d; --sun:#f28b82; --sat:#8ab4f8; --ev:#5eead4; --red:#f28b82; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); line-height:1.4; word-break:keep-all; overflow-wrap:anywhere;
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif; }
+  main { max-width:1200px; margin:0 auto; padding:16px 14px 32px; }
+  .bar { display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+  .bar a, .bar button { font:inherit; font-size:14px; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:20px; padding:6px 14px; cursor:pointer; text-decoration:none; }
+  .bar .sp { flex:1; }
+  .bar button:disabled { opacity:.35; cursor:default; }
+  .themed { --mpa:var(--mp); --mha:var(--mh); --mna:var(--mn); }
+  @media (prefers-color-scheme: dark) {
+    .themed { --mpa:color-mix(in srgb, var(--mp) 24%, var(--card)); --mha:color-mix(in srgb, var(--mh) 32%, var(--card)); --mna:color-mix(in srgb, var(--mn) 62%, #fff); }
+  }
+  .cal { display:grid; grid-template-columns:150px minmax(0,1fr); background:var(--card); border-radius:16px; overflow:hidden; box-shadow:0 8px 28px rgba(20,30,60,.10); }
+  .side { background:var(--mpa); color:var(--mna); text-align:center; padding:20px 8px; }
+  .side h1 { margin:0; font-size:17px; }
+  .num { font-size:60px; white-space:nowrap; font-weight:800; line-height:1.15; font-family:"Segoe UI","Malgun Gothic",sans-serif; }
+  .grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); align-content:start; }
+  .dow { background:var(--mha); color:var(--mna); font-weight:700; font-size:13px; text-align:center; padding:8px 0; }
+  .dow.sun, .sun .d { color:var(--sun); } .dow.sat, .sat .d { color:var(--sat); }
+  .cell { border-top:1px solid var(--line); min-height:104px; padding:4px; min-width:0; }
+  .d { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; font-weight:700; font-size:14px; }
+  .today .d { background:var(--mna); color:#fff; border-radius:50%; }
+  @media (prefers-color-scheme: dark) { .today .d { color:#10131a; } }
+  .ev { font-size:12px; border-left:3px solid var(--ev); padding:1px 4px; margin-top:3px; }
+  .ev.red { border-color:var(--red); color:var(--red); font-weight:700; }
+  h2 { font-size:17px; margin:20px 4px 8px; }
+  ul { list-style:none; margin:0; padding:0 16px; background:var(--card); border-radius:14px; box-shadow:0 0 0 1px var(--line); }
+  li { display:flex; gap:12px; padding:11px 0; border-top:1px solid var(--line); font-size:14.5px; }
+  li:first-child { border-top:0; }
+  li time { flex:none; width:76px; font-weight:700; color:var(--sub); }
+  li small { display:block; color:var(--sub); }
+  li.red b { color:var(--red); }
+  @media (max-width:700px) {
+    main { padding:10px 10px 28px; }
+    .cal { grid-template-columns:minmax(0,1fr); }
+    .side { display:flex; justify-content:center; align-items:baseline; gap:10px; padding:8px; }
+    .num { font-size:36px; }
+    .cell { min-height:46px; padding:3px 0; text-align:center; }
+    .ev { display:inline-block; width:6px; height:6px; margin:0 1px; padding:0; border:0; border-radius:50%; background:var(--ev); font-size:0; vertical-align:top; }
+    .ev.red { background:var(--red); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">
+    <a href="index.html">← 포털</a><span class="sp"></span>
+    <button type="button" id="prev" aria-label="이전 달">‹</button>
+    <button type="button" id="now">오늘</button>
+    <button type="button" id="next" aria-label="다음 달">›</button>
+  </div>
+  <div class="cal themed" id="cal">
+    <div class="side"><h1 id="ym"></h1><div class="num" id="num"></div></div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <h2 id="list-title"></h2>
+  <ul id="list"></ul>
+</main>
+<script>
+/* ===== 일정은 여기에 한 줄씩 (날짜, 제목, 시간, 장소, 1이면 빨강) =====
+   공개 페이지입니다. 학생·교사 이름, 개인 일정은 넣지 않습니다. */
+var EVENTS = [
+  /* 예: ["2027-01-04","일정 제목","10:00","장소"], */
+];
+var THEMES = [
+  ["#fbcbc1","#fccfc6","#dd5b5b"], ["#cbe7be","#d3ebc8","#4daa49"], ["#c9cce9","#d4d7ee","#6a74bd"], ["#fdd9b0","#fedfbc","#ee8a2d"],
+  ["#d9c7e6","#e1d2eb","#8e5bb5"], ["#bfe2f3","#cbe8f5","#1d9ad6"], ["#e6edb0","#ecf1c3","#8c9c12"], ["#bde8df","#caede6","#1fa78f"],
+  ["#f7c9dc","#f9d5e4","#d4568a"], ["#fbe3a6","#fce9bc","#d19a0c"], ["#f2cdba","#f5d8c9","#c0714a"], ["#c6d8f2","#d3e1f5","#3e70c0"]
+];
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function key(y,m,d){ return y + "-" + ("0" + (m+1)).slice(-2) + "-" + ("0" + d).slice(-2); }
+var START = new Date(2027, 0, 1); /* 일정관리 시작: 2027년 1월 */
+var today = new Date(), y, m;
+function goNow() { var x = today < START ? START : today; y = x.getFullYear(); m = x.getMonth(); }
+goNow();
+
+function render() {
+  $("prev").disabled = new Date(y, m, 1) <= START;
+  var t = THEMES[m], W = "일월화수목금토";
+  $("cal").setAttribute("style", "--mp:" + t[0] + ";--mh:" + t[1] + ";--mn:" + t[2]);
+  $("ym").textContent = y + "년 일정";
+  $("num").textContent = (m + 1) + "월";
+  var first = new Date(y, m, 1).getDay(), dim = new Date(y, m + 1, 0).getDate(), g = "";
+  for (var i = 0; i < 7; i++) g += '<div class="dow' + (i === 0 ? " sun" : i === 6 ? " sat" : "") + '">' + W[i] + "</div>";
+  for (var b = 0; b < first; b++) g += '<div class="cell"></div>';
+  for (var d = 1; d <= dim; d++) {
+    var k = key(y, m, d), w = (first + d - 1) % 7;
+    g += '<div class="cell' + (w === 0 ? " sun" : w === 6 ? " sat" : "") + (k === key(today.getFullYear(), today.getMonth(), today.getDate()) ? " today" : "") + '"><span class="d">' + d + "</span><div>" +
+      EVENTS.filter(function(e){ return e[0] === k; }).map(function(e){ return '<div class="ev' + (e[4] ? " red" : "") + '">' + esc(e[1]) + "</div>"; }).join("") + "</div></div>";
+  }
+  $("grid").innerHTML = g;
+  var prefix = key(y, m, 1).slice(0, 7);
+  var list = EVENTS.filter(function(e){ return e[0].indexOf(prefix) === 0; });
+  $("list-title").textContent = (m + 1) + "월 일정 " + list.length + "건";
+  $("list").innerHTML = list.map(function(e){
+    var day = +e[0].slice(8), extra = [e[2], e[3]].filter(Boolean).join(" · ");
+    return '<li class="' + (e[4] ? "red" : "") + '"><time datetime="' + e[0] + '">' + day + "일 (" + W[new Date(y, m, day).getDay()] + ")</time><div><b>" + esc(e[1]) + "</b>" + (extra ? "<small>" + esc(extra) + "</small>" : "") + "</div></li>";
+  }).join("") || "<li>등록된 일정이 없습니다.</li>";
+}
+function move(n) { var x = new Date(y, m + n, 1); y = x.getFullYear(); m = x.getMonth(); render(); }
+$("prev").onclick = function(){ move(-1); };
+$("next").onclick = function(){ move(1); };
+$("now").onclick = function(){ goNow(); render(); };
+render();
+</script>
+</body>
+</html>

@@ -112,9 +112,9 @@
 /* ===== 여기만 고치면 됩니다 =====
    url 에 공유 드라이브 폴더·문서 주소를 넣으면 "열기" 버튼이 생깁니다. 비워 두면 "링크 준비 중".
    restricted:true 는 "권한 제한" 표시(접근 권한은 드라이브에서 설정). */
-var CALENDAR_URL = "https://claude.ai/artifact/AbqRbbaCy73yQJbGYGPcVN";
+var CALENDAR_URL = "calendar.html";
 var MENU = [
-  { id:"calendar", icon:"📅", title:"일정 달력", desc:"학년 일정 확인", theme:11, href:CALENDAR_URL },
+  { id:"calendar", icon:"📅", title:"일정 달력", desc:"2027년 1월부터 학년 일정", theme:11, href:CALENDAR_URL },
   { id:"career", icon:"🎓", title:"진로·진학 자료", desc:"대입·진로 상담 자료", theme:1, items:[
     { head:"대입 제도·전형 자료" },
     { name:"2029학년도 대입전형 기본사항", desc:"2026년 입학생 · 대교협 2026.8. · PDF", url:"자료/2029-basic.pdf" },
@@ -171,9 +171,8 @@ function header() {
 function menu() {
   $("menu").innerHTML = MENU.map(function(c){
     var href = c.href ? c.href : "#" + c.id;
-    var ext = c.href ? ' target="_blank" rel="noopener noreferrer"' : "";
-    return '<a class="tile themed' + (c.wide ? " wide" : "") + '" style="' + themeStyle(c.theme) + '" href="' + esc(href) + '"' + ext + '>' +
-      '<span class="t-top"><span aria-hidden="true">' + c.icon + '</span><span>' + (c.href ? "새 창 ↗" : "보기 →") + '</span></span>' +
+        return '<a class="tile themed' + (c.wide ? " wide" : "") + '" style="' + themeStyle(c.theme) + '" href="' + esc(href) + '">' +
+      '<span class="t-top"><span aria-hidden="true">' + c.icon + '</span><span>' + "보기 →" + '</span></span>' +
       '<span class="t-body"><b>' + esc(c.title) + '</b><small>' + esc(c.desc) + '</small></span></a>';
   }).join("");
 }
