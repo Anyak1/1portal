@@ -66,6 +66,22 @@
   .wait { border:1px dashed var(--line); color:var(--sub); font-weight:500; }
   .lock { margin-left:6px; padding:1px 8px; font-size:11px; border:1px solid var(--sun); color:var(--sun); display:inline-block; vertical-align:2px; }
 
+  .feature { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; margin-top:12px; padding:14px 18px; border:2px solid var(--mha); border-radius:12px; }
+  .feature span { color:var(--mna); font-size:13.5px; font-weight:700; }
+  .folders { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:16px; }
+  .folder { display:flex; flex-direction:column; transition:transform .15s; }
+  a.folder:hover { transform:translateY(-3px); }
+  .f-tab { width:44%; height:16px; background:var(--mha); border-radius:10px 14px 0 0; }
+  .f-body { flex:1; display:flex; flex-direction:column; background:var(--mha); border-radius:0 12px 12px 12px; padding:18px 16px 14px; min-height:132px; }
+  .f-body b { font-size:18px; }
+  .f-body small { color:var(--sub); font-size:13px; }
+  .f-foot { margin-top:auto; padding-top:12px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .f-foot .go, .f-foot .wait { background:var(--card); }
+  .f-foot .lock { margin:0; background:var(--card); }
+  .sites-h { margin:22px 0 8px; font-size:14px; color:var(--mna); }
+  .sites { display:flex; flex-wrap:wrap; gap:8px; }
+  .sites a { font-size:13.5px; border:1px solid var(--line); border-radius:20px; padding:6px 14px; }
+
   .rule { margin-top:18px; border:1px solid var(--line); border-left:5px solid var(--sun); border-radius:10px; padding:11px 14px; font-size:13.5px; }
   .rule b { color:var(--sun); }
   footer { text-align:center; color:var(--sub); font-size:12.5px; margin-top:16px; }
@@ -79,6 +95,9 @@
     .mini, .mini-title { display:none; }
     .body { padding:18px 14px; }
     .menu { gap:10px; }
+    .folders { gap:10px; }
+    .f-body { padding:14px 12px 12px; }
+    .f-body b { font-size:16px; }
     .t-top { padding:9px 12px; font-size:24px; }
     .t-top span:last-child { font-size:11px; }
     .t-body { padding:10px 12px 12px; }
@@ -115,23 +134,18 @@
 var CALENDAR_URL = "calendar.html";
 var MENU = [
   { id:"calendar", icon:"📅", title:"일정 달력", desc:"2027년 1월부터 학년 일정", theme:11, href:CALENDAR_URL },
-  { id:"career", icon:"🎓", title:"진로·진학 자료", desc:"대입·진로 상담 자료", theme:1, items:[
-    { head:"대입 제도·전형 자료" },
-    { name:"2029학년도 대입전형 기본사항", desc:"2026년 입학생 · 대교협 2026.8. · PDF", url:"자료/2029-basic.pdf" },
-    { name:"2029학년도 기본사항 보도자료", desc:"주요 내용 요약 · PDF", url:"자료/2029-basic-news.pdf" },
-    { name:"2028학년도 대입전형 시행계획 주요사항", desc:"2025년 입학생 · 대교협 2026.4. · PDF", url:"자료/2028-plan-summary.pdf" },
-    { name:"2028학년도 시행계획 보도자료", desc:"PDF", url:"자료/2028-plan-news.pdf" },
-    { name:"2028 대입개편 연수 정리", desc:"2026.10.20. 안산교육지원청 연수 · 교사 정리본", url:"자료/2028-training.html" },
-    { head:"공식 사이트" },
-    { name:"대입정보포털 어디가", desc:"대학별 전형·입시 결과 검색", url:"https://www.adiga.kr" },
-    { name:"한국대학교육협의회", desc:"대입전형 기본사항·시행계획 발표", url:"https://www.kcue.or.kr" },
-    { name:"교육부", desc:"대입 제도 발표", url:"https://www.moe.go.kr" },
-    { name:"한국교육과정평가원 수능", desc:"수능·모의평가", url:"https://www.suneung.re.kr" },
-    { name:"고교학점제", desc:"과목 선택·이수 안내", url:"https://www.hscredit.kr" },
-    { head:"상담·진로" },
-    { name:"진로·선택과목 안내", desc:"과목 선택, 학과 탐색", url:"" },
-    { name:"상담 양식", desc:"빈 양식만 올립니다", url:"" },
-    { name:"성적 자료", desc:"담당 선생님만 열 수 있는 폴더", url:"", restricted:true } ] },
+  { id:"career", icon:"🎓", title:"진로·진학 자료", desc:"대입·진로 상담 자료", theme:1,
+    folders:[ /* url 에 구글 드라이브 폴더 주소를 넣으면 폴더가 열립니다 */
+      { name:"대입 제도·전형", desc:"기본사항, 시행계획, 연수 자료", url:"" },
+      { name:"진로·선택과목", desc:"과목 선택, 학과 탐색", url:"" },
+      { name:"상담 양식", desc:"빈 양식만 넣습니다", url:"" },
+      { name:"성적 자료", desc:"담당 선생님만 열 수 있습니다", url:"", restricted:true } ],
+    sites:[
+      { name:"어디가", url:"https://www.adiga.kr" },
+      { name:"대교협", url:"https://www.kcue.or.kr" },
+      { name:"교육부", url:"https://www.moe.go.kr" },
+      { name:"평가원 수능", url:"https://www.suneung.re.kr" },
+      { name:"고교학점제", url:"https://www.hscredit.kr" } ] },
   { id:"work", icon:"🗂️", title:"학년 업무·양식", desc:"자주 쓰는 서식 모음", theme:3, items:[
     { name:"학급 운영 양식", desc:"조·종례, 자리 배치, 상담 기록 빈 양식", url:"" },
     { name:"생활기록부 업무", desc:"기재 요령, 점검 일정", url:"" },
@@ -178,19 +192,31 @@ function menu() {
 }
 
 function route() {
-  var c = MENU.filter(function(x){ return x.items && "#" + x.id === location.hash; })[0];
+  var c = MENU.filter(function(x){ return (x.items || x.folders) && "#" + x.id === location.hash; })[0];
   $("home").classList.toggle("off", !!c);
   $("panel").classList.toggle("on", !!c);
   if (!c) return;
   $("panel").innerHTML = '<a class="back" href="#">← 첫 화면</a><div class="themed" style="' + themeStyle(c.theme) + '">' +
-    '<h2 class="p-head">' + c.icon + " " + esc(c.title) + '</h2><ul class="list">' +
+    '<h2 class="p-head">' + c.icon + " " + esc(c.title) + '</h2>' + (c.folders ? folderView(c) : '<ul class="list">' +
     c.items.map(function(it){
       if (it.head) return '<li class="sub">' + esc(it.head) + '</li>';
       var u = safeUrl(it.url);
       var inner = '<div><b>' + esc(it.name) + (it.restricted ? '<span class="lock">권한 제한</span>' : "") + '</b><small>' + esc(it.desc) + '</small></div>' +
         (u ? '<span class="go">열기 ↗</span>' : '<span class="wait">링크 준비 중</span>');
       return "<li>" + (u ? '<a class="row" target="_blank" rel="noopener noreferrer" href="' + esc(u) + '">' + inner + "</a>" : '<div class="row">' + inner + "</div>") + "</li>";
-    }).join("") + "</ul></div>";
+    }).join("") + "</ul>") + "</div>";
+}
+
+function folderView(c) {
+  return '<a class="feature" href="2028.html"><b>2028 대학별 전형</b><span>대학별 카드 · 검색 →</span></a><div class="folders">' + c.folders.map(function(f){
+    var u = safeUrl(f.url);
+    var inner = '<span class="f-tab"></span><span class="f-body"><b>' + esc(f.name) + '</b><small>' + esc(f.desc) + '</small>' +
+      '<span class="f-foot">' + (u ? '<span class="go">폴더 열기 ↗</span>' : '<span class="wait">폴더 연결 전</span>') +
+      (f.restricted ? '<span class="lock">권한 제한</span>' : "") + '</span></span>';
+    return u ? '<a class="folder" target="_blank" rel="noopener noreferrer" href="' + esc(u) + '">' + inner + '</a>' : '<div class="folder">' + inner + '</div>';
+  }).join("") + '</div><h3 class="sites-h">공식 사이트</h3><div class="sites">' + c.sites.map(function(x){
+    return '<a target="_blank" rel="noopener noreferrer" href="' + esc(safeUrl(x.url)) + '">' + esc(x.name) + ' ↗</a>';
+  }).join("") + '</div>';
 }
 
 header(); menu(); route();
